@@ -3,8 +3,6 @@ import Papa from 'papaparse';
 import EmblaCarousel from 'embla-carousel';
 import { fetchWeather, getTimeOfDay } from './weather.js';
 
-const API_KEY = '4fa7ffeee5d231eb59154b86e43cdbbe';
-
 // 1.0.1. Language Detection and i18n //
 const supportedLanguages = ['ar', 'de', 'en', 'fr', 'es', 'it', 'pt', 'ua', 'ja', 'zh'];
 let currentLang = navigator.language.slice(0, 2);
@@ -682,10 +680,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     evtDateInput.max = maxDate;
   }
 
+  
   // 5.3 Splash input and button //
   const splashInput = document.getElementById('splash-city-input');
   const splashBtn   = document.getElementById('enter-btn');
-  const GEODB_API_KEY = '4fa7ffeee5d231eb59154b86e43cdbbe';
 
   if (splashInput && splashBtn) {
     splashInput.addEventListener('keydown', e => {
@@ -703,9 +701,13 @@ window.addEventListener('DOMContentLoaded', async () => {
       // Проверяем, есть ли уже координаты для этого города
       if (!cityCoordsMap[city]) {
         try {
-          const response = await fetch(`https://geodb-free-service.wirefreethought.com/v1/geo/cities?limit=1&namePrefix=${encodeURIComponent(city)}`, {
-            headers: { 'X-RapidAPI-Key': GEODB_API_KEY }
-          });
+          const response = await fetch(
+            `/api/cities?city=${encodeURIComponent(city)}`
+          );
+
+          if (!response.ok) {
+            throw new Error(`GeoDB API error: ${response.status}`);
+          }
 
           const data = await response.json();
           const result = data?.data?.[0];
@@ -2240,7 +2242,14 @@ async function loadEventWeather(city, dateStr) {
       return;
     }
 
-    const res = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${coords.lat}&lon=${coords.lon}&appid=${API_KEY}&units=metric`);
+    const res = await fetch(
+      `/api/forecast?lat=${encodeURIComponent(coords.lat)}&lon=${encodeURIComponent(coords.lon)}`
+    );
+
+    if (!res.ok) {
+      throw new Error(`Forecast API error: ${res.status}`);
+    }
+
     const data = await res.json();
 
     const targetDate = date.toISOString().split('T')[0];

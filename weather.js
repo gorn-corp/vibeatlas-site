@@ -1,16 +1,17 @@
-const API_KEY = '4fa7ffeee5d231eb59154b86e43cdbbe';
-const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
 
 /**
  * Fetches weather data for a given city and updates the DOM.
  * @param {string} city
  */
 export async function fetchWeather(city) {
-  const url = `${BASE_URL}?q=${city}&units=metric&appid=${API_KEY}`;
-  const response = await fetch(url);
+  const response = await fetch(
+    `/api/weather?city=${encodeURIComponent(city)}`
+  );
+
   if (!response.ok) {
     throw new Error(`Weather API error: ${response.status}`);
   }
+
   const data = await response.json();
 
   // Update DOM
